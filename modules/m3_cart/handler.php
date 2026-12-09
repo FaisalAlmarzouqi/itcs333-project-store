@@ -222,4 +222,4 @@ if ($method === 'DELETE' && $itemId !== null && count($segments) === 1) {
     send_json(200, ['deleted' => true]);
 }
 
-send_error(404, 'NOT_FOUND' , ['debug' => "C: method=$method rest='$rest' itemid=" . var_export($itemid, true) . " segs=" . count($segments)]);
+send_error(404, 'NOT_FOUND', ['debug' => "C: method=$method rest='$rest' uri=" . ($GLOBALS['_route']['uri'] ?? '') . " req=" . ($_SERVER['REQUEST_URI'] ?? '')]);
