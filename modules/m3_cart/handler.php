@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 $method = http_method();
 $rest = trim((string)($GLOBALS['_route']['rest'] ?? ''), '/');
+if ($rest === '') {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    if (preg_match('#^/api/cart/?(.*)$#', $path, $mm)) {
+        $rest = trim($mm[1], '/');
+    }
+}
 $segments = $rest === '' ? [] : explode('/', $rest);
 $itemId = isset($segments[0]) ? param_id($segments[0]) : null;
 
@@ -191,7 +197,7 @@ if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
     $checkStmt = $pdo->prepare('SELECT id FROM cart_items WHERE id = :id AND user_id = :user_id');
     $checkStmt->execute([':id' => $itemId, ':user_id' => $userId]);
     if (!$checkStmt->fetch(PDO::FETCH_ASSOC)) {
-        send_error(404, 'NOT_FOUND' , ['debug' => "A: id=$itemid uid=$userID"]);
+        send_error(404, 'NOT_FOUND');
     }
 
     $updStmt = $pdo->prepare('UPDATE cart_items SET qty = :qty WHERE id = :id AND user_id = :user_id');
@@ -203,7 +209,7 @@ if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
 
     $line = $fetchCartLine($itemId, $userId);
     if ($line === null) {
-        send_error(404, 'NOT_FOUND' , ['debug' => 'B: line null after update']);
+        send_error(404, 'NOT_FOUND');
     }
     send_json(200, $line);
 }
@@ -222,4 +228,4 @@ if ($method === 'DELETE' && $itemId !== null && count($segments) === 1) {
     send_json(200, ['deleted' => true]);
 }
 
-send_error(404, 'NOT_FOUND', ['debug' => "C: method=$method rest='$rest' uri=" . ($GLOBALS['_route']['uri'] ?? '') . " req=" . ($_SERVER['REQUEST_URI'] ?? '')]);
+send_error(404, 'NOT_FOUND');
