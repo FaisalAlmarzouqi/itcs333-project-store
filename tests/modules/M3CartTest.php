@@ -43,7 +43,7 @@ final class M3CartTest extends ProjectTestCase
         [, $added] = $this->req('POST', '/api/cart', ['product_id' => 2, 'qty' => 1]);
         $lineId = (int) $added['id'];
         [$c1, $b1] = $this->req('PATCH', "/api/cart/{$lineId}", ['qty' => 4]);
-        $this->assertSame(200, $c1);
+        $this->assertSame(200, $c1 , json_encode($b1));
         $this->assertSame(4, (int) $b1['qty']);
         [$c2] = $this->req('DELETE', "/api/cart/{$lineId}");
         $this->assertSame(200, $c2);

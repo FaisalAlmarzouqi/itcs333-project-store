@@ -191,7 +191,7 @@ if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
     $checkStmt = $pdo->prepare('SELECT id FROM cart_items WHERE id = :id AND user_id = :user_id');
     $checkStmt->execute([':id' => $itemId, ':user_id' => $userId]);
     if (!$checkStmt->fetch(PDO::FETCH_ASSOC)) {
-        send_error(404, 'NOT_FOUND');
+        send_error(404, 'NOT_FOUND' , ['debug' => "A: id=$itemid uid=$userID"]);
     }
 
     $updStmt = $pdo->prepare('UPDATE cart_items SET qty = :qty WHERE id = :id AND user_id = :user_id');
@@ -203,7 +203,7 @@ if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
 
     $line = $fetchCartLine($itemId, $userId);
     if ($line === null) {
-        send_error(404, 'NOT_FOUND');
+        send_error(404, 'NOT_FOUND' , ['debug' => 'B: line null after update']);
     }
     send_json(200, $line);
 }
@@ -222,4 +222,4 @@ if ($method === 'DELETE' && $itemId !== null && count($segments) === 1) {
     send_json(200, ['deleted' => true]);
 }
 
-send_error(404, 'NOT_FOUND');
+send_error(404, 'NOT_FOUND' , ['debug' => "C: method=$method rest='$rest' itemid=" . var_export($itemid, true) . " segs=" . count($segments)]);
