@@ -146,15 +146,11 @@ if ($method === 'POST' && count($segments) === 0) {
         send_json(201, $line);
     }
 
-    $newId = (int)db_insert_and_get_id(
-        $pdo,
-        'INSERT INTO cart_items (user_id, product_id, qty) VALUES (:user_id, :product_id, :qty)',
-        [
-            ':user_id' => $userId,
-            ':product_id' => $productId,
-            ':qty' => $qty,
-        ]
-    );
+   $newId = (int)db_insert_and_get_id($pdo, 'cart_items', [
+    'user_id' => $userId,
+    'product_id' => $productId,
+    'qty' => $qty,
+]);
 
     if ($newId <= 0) {
         $fallbackStmt = $pdo->prepare(
