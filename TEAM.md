@@ -4,8 +4,6 @@
 | Student ID | Name | Module(s) owned |
 |---|---|---|
 | 202210666 | Faisal Hesham Almarzouqi | m1_auth |
-| 20XXXXXX |  | m2_catalog |
-| 20XXXXXX |  | m1_auth |
 | 202400235 | Aseel Abdulghani Ali Al-Hattami  | m2_catalog |
 | 202404394 | Faisal Manzoor  | m3_cart |
 | 20XXXXXX |  | m4_orders |
