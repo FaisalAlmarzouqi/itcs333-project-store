@@ -50,35 +50,44 @@ function escapeHtml(s) {
 }
 
 // Display navigation depending on authentication status.
+
 function renderNavigation(user = null) {
   const nav = document.getElementById('nav');
   if (!nav) return;
 
   nav.replaceChildren();
 
-  if (!user) {
-    const loginLink = document.createElement('a');
-    loginLink.href = '/auth/';
-    loginLink.className = 'auth-nav-link';
-    loginLink.textContent = 'Login / Register';
+  function addLink(text, href) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = text;
+    link.className = 'auth-nav-link';
+    link.style.marginRight = '10px';
+    nav.appendChild(link);
+  }
 
-    nav.appendChild(loginLink);
+  if (!user) {
+    addLink('Login / Register', '/auth/');
     return;
   }
 
   const welcome = document.createElement('span');
   welcome.textContent = `Welcome, ${user.username}`;
   welcome.style.marginRight = '15px';
+  nav.appendChild(welcome);
+
+  addLink('My Cart', '/cart/');
+  addLink('My Orders / Checkout', '/orders/');
 
   const logoutButton = document.createElement('button');
   logoutButton.type = 'button';
   logoutButton.className = 'auth-nav-link';
   logoutButton.textContent = 'Log Out';
-
   logoutButton.addEventListener('click', logout);
 
-  nav.append(welcome, logoutButton);
+  nav.appendChild(logoutButton);
 }
+
 
 // Check whether the current visitor is logged in.
 async function checkAuth() {

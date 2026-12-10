@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - Campus Marketplace</title>
+
+  <script src="/app.js" defer></script>
+  <script src="/orders/orders.js" defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    a, button {
+      cursor: pointer;
+    }
+
+    button {
+      padding: 8px 12px;
+    }
+
+    .order {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+
+    #orders-status, #checkout-status {
+      margin: 15px 0;
+      color: #555;
+    }
+
+    #orders-message {
+      margin: 15px 0;
+      color: #b00020;
+    }
+
+    #order-details {
+      margin-top: 25px;
+      padding: 18px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>My Orders</h1>
+    <nav>
+      <a href="/">Home</a> |
+      <a href="/cart/">My Cart</a> |
+      <a href="/auth/">Account</a>
+    </nav>
+  </header>
+
+  <hr>
+
+  <section>
+    <h2>Checkout</h2>
+    <p>Ready to purchase the items in your cart?</p>
+    <button type="button" id="checkout-btn">Place Order</button>
+    <p id="checkout-status"></p>
+  </section>
+
+  <hr>
+
+  <section>
+    <h2>Order History</h2>
+    <p>View your previous purchases and order details.</p>
+
+    <p id="orders-status">Loading orders...</p>
+    <p id="orders-message" role="alert"></p>
+
+    <section id="orders-list"></section>
+  </section>
+
+  <section id="order-details" class="hidden">
+    <h2>Order Details</h2>
+    <div id="order-details-content"></div>
+    <button type="button" id="close-details-btn">Close</button>
+  </section>
+</body>
+</html>
