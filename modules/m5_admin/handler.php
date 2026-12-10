@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$rest = rtrim((string) ($GLOBALS['__route']['rest'] ?? ''), '/');
+$rest = trim((string) ($GLOBALS['__route']['rest'] ?? ''), '/');
 $method = http_method();
 $pdo = db();
 

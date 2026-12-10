@@ -78,7 +78,9 @@ function renderNavigation(user = null) {
 
   addLink('My Cart', '/cart/');
   addLink('My Orders / Checkout', '/orders/');
-
+if (Number(user.is_admin) === 1) {
+  addLink('Admin Dashboard', '/admin/');
+}
   const logoutButton = document.createElement('button');
   logoutButton.type = 'button';
   logoutButton.className = 'auth-nav-link';
