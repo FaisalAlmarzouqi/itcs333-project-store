@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 $method = http_method();
 $rest = trim((string)($GLOBALS['_route']['rest'] ?? ''), '/');
+if ($rest === '') {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    if (preg_match('#^/api/cart/?(.*)$#', $path, $mm)) {
+        $rest = trim($mm[1], '/');
+    }
+}
 $segments = $rest === '' ? [] : explode('/', $rest);
 $itemId = isset($segments[0]) ? param_id($segments[0]) : null;
 
@@ -31,6 +37,10 @@ if ($userId === null) {
 $pdo = db();
 
 $fetchCartLine = static function (int $cartId, int $uid) use ($pdo): ?array {
+    if ($cartId <= 0 || $uid <= 0) {
+        return null;
+    }
+
     $stmt = $pdo->prepare(
         'SELECT ci.id, ci.product_id, ci.qty, p.price AS unit_price '
         . 'FROM cart_items ci '
@@ -45,7 +55,7 @@ $fetchCartLine = static function (int $cartId, int $uid) use ($pdo): ?array {
 
     $qty = (int)$row['qty'];
     $unitPrice = (float)$row['unit_price'];
-    $subtotal = $qty * $unitPrice;
+    $subtotal = round($qty * $unitPrice, 2);
 
     return [
         'id' => (int)$row['id'],
@@ -73,8 +83,8 @@ if ($method === 'GET' && count($segments) === 0) {
     foreach ($rows as $row) {
         $qty = (int)$row['qty'];
         $unitPrice = (float)$row['unit_price'];
-        $subtotal = $qty * $unitPrice;
-        $total += $subtotal;
+        $subtotal = round($qty * $unitPrice, 2);
+        $total = round($total + $subtotal, 2);
 
         $items[] = [
             'id' => (int)$row['id'],
@@ -94,6 +104,10 @@ if ($method === 'GET' && count($segments) === 0) {
 // POST /api/cart
 if ($method === 'POST' && count($segments) === 0) {
     $body = json_body();
+    if (!is_array($body)) {
+        $body = [];
+    }
+
     $productId = isset($body['product_id']) && filter_var($body['product_id'], FILTER_VALIDATE_INT)
         ? (int)$body['product_id']
         : 0;
@@ -122,34 +136,56 @@ if ($method === 'POST' && count($segments) === 0) {
     $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
 
     if ($existing) {
+        $existingId = (int)$existing['id'];
         $newQty = (int)$existing['qty'] + $qty;
         $updStmt = $pdo->prepare('UPDATE cart_items SET qty = :qty WHERE id = :id AND user_id = :user_id');
         $updStmt->execute([
             ':qty' => $newQty,
-            ':id' => (int)$existing['id'],
+            ':id' => $existingId,
             ':user_id' => $userId,
         ]);
-        $line = $fetchCartLine((int)$existing['id'], $userId);
+
+        $line = $fetchCartLine($existingId, $userId);
+        if ($line === null) {
+            send_error(404, 'NOT_FOUND');
+        }
         send_json(201, $line);
     }
 
-    $newId = db_insert_and_get_id(
-        $pdo,
-        'INSERT INTO cart_items (user_id, product_id, qty) VALUES (:user_id, :product_id, :qty)',
-        [
+   $newId = (int)db_insert_and_get_id($pdo, 'cart_items', [
+    'user_id' => $userId,
+    'product_id' => $productId,
+    'qty' => $qty,
+]);
+
+    if ($newId <= 0) {
+        $fallbackStmt = $pdo->prepare(
+            'SELECT id FROM cart_items WHERE user_id = :user_id AND product_id = :product_id ORDER BY id DESC LIMIT 1'
+        );
+        $fallbackStmt->execute([
             ':user_id' => $userId,
             ':product_id' => $productId,
-            ':qty' => $qty,
-        ]
-    );
+        ]);
+        $fallbackRow = $fallbackStmt->fetch(PDO::FETCH_ASSOC);
+        if ($fallbackRow) {
+            $newId = (int)$fallbackRow['id'];
+        }
+    }
 
-    $line = $fetchCartLine((int)$newId, $userId);
+    $line = $fetchCartLine($newId, $userId);
+    if ($line === null) {
+        send_error(404, 'NOT_FOUND');
+    }
     send_json(201, $line);
 }
 
 // PATCH /api/cart/{id}
 if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
     $body = json_body();
+    if (!is_array($body)) {
+        $body = [];
+    }
+
     $qty = isset($body['qty']) && filter_var($body['qty'], FILTER_VALIDATE_INT)
         ? (int)$body['qty']
         : 0;
@@ -172,6 +208,9 @@ if ($method === 'PATCH' && $itemId !== null && count($segments) === 1) {
     ]);
 
     $line = $fetchCartLine($itemId, $userId);
+    if ($line === null) {
+        send_error(404, 'NOT_FOUND');
+    }
     send_json(200, $line);
 }
 
