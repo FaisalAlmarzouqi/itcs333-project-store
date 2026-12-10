@@ -12,12 +12,30 @@
       padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
     .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; }
+    #nav {
+    margin-top: 12px;
+}
+.auth-nav-link {
+    display: inline-block;
+    background: #1a4f8a;
+    color: white;
+    padding: 9px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+.auth-nav-link:hover {
+    background: #123b69;
+}
   </style>
 </head>
 <body>
   <header>
-    <h1>Campus Marketplace</h1>
-    <nav id="nav"></nav>
+    <h1>Store</h1>
+<nav id="nav">
+    <a href="/auth/" class="auth-nav-link">Login / Register</a>
+</nav>
   </header>
   <main>
     <div id="error-banner" class="error-banner" role="alert"></div>
