@@ -110,8 +110,8 @@ function m5_log(PDO $pdo, int $adminId, string $action): void
 
 $adminId = m5_require_admin($pdo);
 
-if ($method === 'POST' && $rest === '/products') {
-    $product = m5_validated_product($pdo, json_body(), 0);
+if ($method === 'POST' && $rest === 'products') {
+        $product = m5_validated_product($pdo, json_body(), 0);
 
     $pdo->beginTransaction();
     $id = db_insert_and_get_id($pdo, 'products', $product);
@@ -121,8 +121,8 @@ if ($method === 'POST' && $rest === '/products') {
     send_json(201, ['id' => $id] + $product);
 }
 
-if (preg_match('#^/products/(\d+)$#', $rest, $matches)) {
-    $id = (int) $matches[1];
+if (preg_match('#^products/(\d+)$#', $rest, $matches)) {
+        $id = (int) $matches[1];
 
     if ($method === 'PUT') {
         $current = m5_find_product($pdo, $id);
@@ -166,8 +166,8 @@ if (preg_match('#^/products/(\d+)$#', $rest, $matches)) {
     }
 }
 
-if ($method === 'GET' && $rest === '/reports/sales') {
-    $rows = $pdo->query('SELECT order_id, user_id, total, created_at FROM v_sales ORDER BY order_id')->fetchAll();
+if ($method === 'GET' && $rest === 'reports/sales') {
+        $rows = $pdo->query('SELECT order_id, user_id, total, created_at FROM v_sales ORDER BY order_id')->fetchAll();
 
     $data = array_map(static fn (array $row): array => [
         'order_id' => (int) $row['order_id'],
